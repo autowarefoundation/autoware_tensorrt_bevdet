@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>autoware_tensorrt_bevdet</name>
-  <version>0.53.0</version>
-  <description>This package is ported version toward Autoware from bevdet_vendor</description>
+  <version>1.0.0</version>
+  <description>Detect 3D objects from six cameras with BEVDet and TensorRT.</description>
 
   <author email="cynthia.liu@autocore.ai">Cynthia</author>
   <maintainer email="yliuhb@connect.ust.hk">Yuxuan Liu</maintainer>
@@ -14,13 +14,20 @@
   <depend>autoware_perception_msgs</depend>
   <depend>bevdet_vendor</depend>
   <depend>cv_bridge</depend>
+  <depend>eigen</depend>
   <depend>geometry_msgs</depend>
   <depend>libopencv-dev</depend>
+  <depend>message_filters</depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_components</depend>
   <depend>sensor_msgs</depend>
   <depend>tf2_geometry_msgs</depend>
+  <depend>tf2_ros</depend>
   <depend>visualization_msgs</depend>
+  <depend>yaml-cpp</depend>
+
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>launch_xml</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>autoware_lint_common</test_depend>

@@ -49,17 +49,19 @@ The core algorithm, named `BEVDet`, it unifies multi-view images into the perspe
 
 ### Trained Models
 
-Download the trained models with the instructions in [Autoware artifacts](https://github.com/autowarefoundation/autoware/tree/main/ansible/roles/artifacts#readme).
+Use the Hugging Face CLI to download the ONNX model to the directory that both launch files use.
 
-The `BEVDet` model was trained in `NuScenes` dataset for 20 epochs.
+```bash
+hf download AutowareFoundation/tensorrt_bevdet bevdet_one_lt_d.onnx --revision v1.0 --local-dir "$HOME/autoware_data/ml_models/tensorrt_bevdet"
+```
 
-### Test Tensorrt BEVDet Node with Nuscenes
+TensorRT builds the engine on the first run. The model directory must be writable.
 
-1. Integrate this branch changes in your **autoware_universe/perception** directory
+### Test the detector with nuScenes
 
-2. Include this [bevdet_vendor pr](https://github.com/autowarefoundation/bevdet_vendor/pull/1) in **src/universe/external/bevdet_vendor** as this supports fp16 precision and api support for Tensorrt 10.x.x
+1. [Build the detector and its vendor library](../README.md#build-on-ros-2-jazzy).
 
-3. To play ros2 bag of nuScenes data
+2. To publish the nuScenes data, set up the ROS 2 dataset bridge.
    <!-- cspell: ignore trainval -->
 
    ```bash
@@ -88,26 +90,14 @@ The `BEVDet` model was trained in `NuScenes` dataset for 20 epochs.
 
    ```
 
-4. Build the `autoware_tensorrt_bevdet` and `ros2_dataset_bridge` packages
+3. Build the bridge and source the workspace.
 
    ```bash
-
-   # Build autoware_tensorrt_bevdet
-
-   colcon build --packages-up-to autoware_tensorrt_bevdet
-
-   # Build ros2_dataset_bridge
-
-   colcon build --packages-select=ros2_dataset_bridge
-
-   # Source the environment
-
-   source install/setup.bash # install/setup.zsh or install/setup.sh for your own need.
-   source /opt/ros/humble/setup.bash
-
+   colcon build --packages-select ros2_dataset_bridge
+   source install/setup.bash
    ```
 
-5. Launch `ros2_dataset_bridge` that publishes nuScenes dataset
+4. Launch `ros2_dataset_bridge` that publishes nuScenes dataset
 
    ```bash
 
@@ -120,7 +110,7 @@ The `BEVDet` model was trained in `NuScenes` dataset for 20 epochs.
    # Note: ROS bag playback is limited to 10 Hz, which constrains the BEVDet node to the same rate. However, based on callback execution time, BEVDet can run at up to 35 FPS with FP16 and 17 FPS with FP32.
    ```
 
-6. Launch `tensorrt_bevdet_node`
+5. Launch `tensorrt_bevdet_node`
 
    ```bash
    ros2 launch autoware_tensorrt_bevdet tensorrt_bevdet.launch.xml

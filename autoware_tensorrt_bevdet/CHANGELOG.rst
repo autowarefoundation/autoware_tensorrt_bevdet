@@ -2,6 +2,12 @@
 Changelog for package autoware_tensorrt_bevdet
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+1.0.0 (unreleased)
+------------------
+* Move the detector from Autoware Universe to its own repository.
+* Add a launch file for the six Autoware camera topics.
+* Release the CUDA image buffer on shutdown.
+
 0.53.0 (2026-09-29)
 -------------------
 * Merge remote-tracking branch 'origin/main' into prepare-0.53.0-changelog

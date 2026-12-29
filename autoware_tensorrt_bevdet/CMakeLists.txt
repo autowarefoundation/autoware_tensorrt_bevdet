@@ -3,20 +3,18 @@ project(autoware_tensorrt_bevdet)
 
 add_compile_options(-std=c++17)
 
-find_package(bevdet_vendor)
-if(NOT ${bevdet_vendor_FOUND})
-  message(WARNING "The bevdet_vendor package is not found. Please check its dependencies.")
-  return()
-endif()
-
+find_package(bevdet_vendor REQUIRED)
 find_package(autoware_cmake REQUIRED)
 autoware_package()
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(Eigen3 REQUIRED)
+find_package(message_filters REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(cv_bridge REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(yaml-cpp REQUIRED)
 find_package(autoware_perception_msgs REQUIRED)
 find_package(visualization_msgs REQUIRED)
 
@@ -38,6 +36,7 @@ include_directories(
 
 target_link_libraries(${PROJECT_NAME}_component
     rclcpp::rclcpp
+    yaml-cpp
     ${bevdet_vendor_TARGETS}
     ${OpenCV_LIBS}
 )
