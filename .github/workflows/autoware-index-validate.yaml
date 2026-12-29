@@ -1,0 +1,48 @@
+name: autoware-index-validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Until bevdet_vendor enters the Jazzy Index, build the two repositories together.
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.latest.outputs.autoware_version }}
+    steps:
+      - id: latest
+        uses: autowarefoundation/autoware-index-github-actions/.github/actions/latest-autoware-version@main
+        with:
+          ros_distro: jazzy
+          base_image_stage: core-devel-cuda
+
+  validate:
+    runs-on: ubuntu-24.04
+    needs: resolve
+    container: ghcr.io/autowarefoundation/autoware:core-devel-cuda-jazzy-${{ needs.resolve.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: src/autoware_tensorrt_bevdet
+      - uses: actions/checkout@v7
+        with:
+          repository: autowarefoundation/bevdet_vendor
+          ref: 0.2.2
+          path: src/bevdet_vendor
+      - uses: autowarefoundation/autoware-github-actions/colcon-build@v1
+        with:
+          rosdistro: jazzy
+          target-packages: autoware_tensorrt_bevdet
+          underlay-workspace: /opt/autoware
+      - name: Check the installed libraries and node
+        run: |
+          test -s install/bevdet_vendor/lib/libbevdet_vendor.so
+          test -s install/autoware_tensorrt_bevdet/lib/libautoware_tensorrt_bevdet_component.so
+          test -x install/autoware_tensorrt_bevdet/lib/autoware_tensorrt_bevdet/autoware_tensorrt_bevdet_node
+      - uses: autowarefoundation/autoware-github-actions/colcon-test@v1
+        with:
+          rosdistro: jazzy
+          target-packages: autoware_tensorrt_bevdet
+          underlay-workspace: /opt/autoware
